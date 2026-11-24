@@ -28,6 +28,7 @@ sys_sysinfo(void)
   struct proc *p = myproc();
   uint64 addr;
   int nfiles = 0, nprocs = 0;
+  uint64 freemem = countfreeMem();
 
   argaddr(0, &addr);
 
@@ -131,6 +132,9 @@ sys_sysinfo(void)
     return -1;
   if (copyout(p->pagetable, p->sz, addr + __builtin_offsetof(struct sysinfo, nprocs),
               (char *)&nprocs, sizeof(nprocs)) < 0)
+    return -1;
+  if (copyout(p->pagetable, p->sz, addr + __builtin_offsetof(struct sysinfo, freemem), 
+              (char *)&freemem, sizeof(freemem)) < 0)
     return -1;
 
   return 0;

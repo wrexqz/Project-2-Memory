@@ -37,6 +37,9 @@ struct sysinfo {
   struct sysinfo_file files[NFILE];
   int nprocs;
   struct sysinfo_proc procs[NPROC];
+  uint64 freemem;
 };
+
+
 
 #endif

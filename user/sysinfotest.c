@@ -367,17 +367,45 @@ main(void)
   check(nsched2 > nsched1, "nsched increases after sleeping and waking");
 
   printf("T14: exit releases files\n");
-  take();
-  base = si.nfiles;
-  pid = fork();
-  if (pid == 0) {
-    open("README", O_RDONLY);
-    open("README", O_RDONLY);
-    exit(0);
-  }
-  wait(0);
-  take();
-  check(si.nfiles == base, "files opened by a child are gone after it exits");
+    take();
+    base = si.nfiles;
+    pid = fork();
+    if (pid == 0) {
+      open("README", O_RDONLY);
+      open("README", O_RDONLY);
+      exit(0);
+    }
+    wait(0);
+    take();
+    check(si.nfiles == base, "files opened by a child are gone after it exits");
+
+
+  printf("T15: Free memory decrease after fork()\n");
+  
+    uint64 before, during;
+
+    pipe(p);                    
+    take();
+    before = si.freemem;
+
+    pid = fork();
+    if (pid == 0) {             
+      close(p[1]);
+      read(p[0], &c, 1);
+      exit(0);
+    }
+
+    take();                     
+    during = si.freemem;
+    check(during < before, "free memory decreases after fork()");
+    check(before - during >= 4096 * 3, "fork uses at least 3 pages (page table, trapframe, stack)");
+
+    close(p[1]);                
+    wait(0);
+    take();
+    check(si.freemem == before, "free memory restored after child exits and wait()");
+    close(p[0]);
+  
 
   printf("sysinfotest: %d passed, %d failed\n", npass, nfail);
   exit(nfail ? 1 : 0);
