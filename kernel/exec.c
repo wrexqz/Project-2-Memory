@@ -136,6 +136,8 @@ kexec(char *path, char **argv)
   p->trapframe->epc = elf.entry; // initial program counter = ulib.c:start()
   p->trapframe->sp = sp;         // initial stack pointer
   proc_freepagetable(oldpagetable, oldsz);
+  // xv6 use three-level page table
+  if(p->printpt == 1) vmprint(p->pagetable, 2);
 
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 

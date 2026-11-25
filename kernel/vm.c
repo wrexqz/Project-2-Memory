@@ -8,6 +8,7 @@
 #include "proc.h"
 #include "fs.h"
 
+
 /*
  * the kernel's page table.
  */
@@ -488,4 +489,26 @@ ismapped(pagetable_t pagetable, uint64 va)
     return 1;
   }
   return 0;
+}
+
+
+void 
+vmprint(pagetable_t pagetable, int level)
+{ 
+  if(level == -1) return;
+  if(level == 2) printk("page table %p\n", pagetable);
+// there are 2^9 = 512 PTEs in a page table.
+  for (int i = 0; i < 512; i++) {
+    pte_t pte = pagetable[i];
+    if ((pte & PTE_V)) {
+      // this PTE points to a lower-level page table.
+      uint64 child = PTE2PA(pte);
+      // print " .."
+      for(int k = level; k <= 2; k++){
+        printk(" ..");
+      }
+      printk("%d: pte %p pa %p\n", i, (void*)pte, (void*)child);
+      vmprint((pagetable_t)child, level - 1);
+    } 
+  }
 }

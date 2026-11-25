@@ -110,3 +110,13 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+//get flag printpt from user
+uint64
+sys_pgprint(void)
+{
+  int on;
+  argint(0, &on);
+  myproc()->printpt = on;
+  return 0;
+}

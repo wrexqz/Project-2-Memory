@@ -125,6 +125,7 @@ found:
   p->pid = allocpid();
   p->nsched = 0;
   p->state = USED;
+  p->printpt = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
