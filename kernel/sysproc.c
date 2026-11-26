@@ -120,3 +120,36 @@ sys_pgprint(void)
   myproc()->printpt = on;
   return 0;
 }
+
+uint64
+sys_pgaccess(void)
+{
+  uint64 va;
+  int npages;
+  uint64 bufaddr;
+  argaddr(0, &va);
+  argint(1, &npages);
+  argaddr(2, &bufaddr);
+  int cleared = 0;
+
+  if(npages <= 0 || npages > 64) return -1;
+  if(va >= MAXVA || (uint64)npages * PGSIZE > MAXVA - va) return -1;
+  pagetable_t pg = myproc()->pagetable;
+  uint64 mask = 0;
+  
+  for(int i = 0; i < npages; i++){
+    pte_t *pte = walk(pg, va + (uint64)i * PGSIZE, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0)
+      continue;
+    if(*pte & PTE_A){
+      mask = mask | (1UL << i);
+      *pte = *pte & (0 << 6);
+      cleared = 1;
+      
+    }
+  }
+  // delete TLB 
+  if(cleared) sfence_vma();
+  if (copyout(pg, myproc()->sz, bufaddr, (char*)&mask, sizeof(mask)) < 0) return -1;
+  return 0;
+}

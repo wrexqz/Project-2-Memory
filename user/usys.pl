@@ -45,3 +45,4 @@ entry("uptime");
 entry("sync");
 entry("sysinfo");
 entry("pgprint");
+entry("pgaccess");

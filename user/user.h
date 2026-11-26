@@ -28,6 +28,8 @@ int sync(void);
 struct sysinfo;
 int sysinfo(struct sysinfo *);
 int pgprint(int);
+int pgaccess(uint64, int, uint64);
+
 
 // ulib.c
 int stat(const char *, struct stat *);
