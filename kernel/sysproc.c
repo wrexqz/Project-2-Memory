@@ -136,14 +136,14 @@ sys_pgaccess(void)
   if(va >= MAXVA || (uint64)npages * PGSIZE > MAXVA - va) return -1;
   pagetable_t pg = myproc()->pagetable;
   uint64 mask = 0;
-  
+
   for(int i = 0; i < npages; i++){
     pte_t *pte = walk(pg, va + (uint64)i * PGSIZE, 0);
     if(pte == 0 || (*pte & PTE_V) == 0)
       continue;
     if(*pte & PTE_A){
       mask = mask | (1UL << i);
-      *pte = *pte & (0 << 6);
+      *pte = *pte & ~PTE_A;;
       cleared = 1;
       
     }
