@@ -154,6 +154,7 @@ UPROGS=\
 	$U/_sync\
 	$U/_sysinfotest\
 	$U/_pgprint\
+	$U/_pgaccesstest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
